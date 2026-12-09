@@ -1,0 +1,832 @@
+<!-- Landing Page - ScholarFlow AI -->
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScholarFlow AI - Student Support Feedback Summariser</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e1e3e4",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-primary-container": "#dad7ff",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-surface-variant": "#464555",
+            "primary-fixed-dim": "#c3c0ff",
+            "surface-container-low": "#f3f4f5",
+            "surface-variant": "#e1e3e4",
+            "secondary": "#712ae2",
+            "primary-fixed": "#e2dfff",
+            "surface-tint": "#4d44e3",
+            "on-tertiary-container": "#67f4b7",
+            "outline": "#777587",
+            "secondary-fixed": "#eaddff",
+            "on-secondary-fixed-variant": "#5a00c6",
+            "on-tertiary-fixed": "#002113",
+            "on-tertiary-fixed-variant": "#005236",
+            "inverse-primary": "#c3c0ff",
+            "surface-container-high": "#e7e8e9",
+            "primary-container": "#4f46e5",
+            "on-primary-fixed": "#0f0069",
+            "surface-dim": "#d9dadb",
+            "on-surface": "#191c1d",
+            "outline-variant": "#c7c4d8",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#191c1d",
+            "on-secondary-fixed": "#25005a",
+            "on-secondary-container": "#fffbff",
+            "secondary-container": "#8a4cfc",
+            "tertiary-fixed": "#6ffbbe",
+            "surface-container": "#edeeef",
+            "surface": "#f8f9fa",
+            "error": "#ba1a1a",
+            "background": "#f8f9fa",
+            "inverse-on-surface": "#f0f1f2",
+            "tertiary-container": "#006e4b",
+            "on-error-container": "#93000a",
+            "tertiary": "#005338",
+            "secondary-fixed-dim": "#d2bbff",
+            "primary": "#3525cd",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2e3132",
+            "surface-bright": "#f8f9fa"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-md": "1.0rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-xl": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased selection:bg-primary-container selection:text-on-primary-container">
+<!-- TopNavBar Navigation Shell -->
+<header class="sticky top-0 z-50 bg-surface dark:bg-inverse-surface w-full">
+<div class="flex justify-between items-center w-full px-4 md:px-space-lg py-space-sm">
+<div class="flex items-center gap-3">
+<a class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary flex items-center gap-2" href="#">
+<span class="material-symbols-outlined text-primary text-2xl" style="font-variation-settings: 'FILL' 1;">neurology</span>
+          AcademiaAI
+        </a>
+</div>
+<div class="hidden md:flex items-center gap-8">
+<a class="text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1.5 rounded-lg transition-all" href="#features">Features</a>
+<a class="text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1.5 rounded-lg transition-all" href="#how-it-works">How It Works</a>
+<a class="text-label-md text-on-surface-variant hover:text-on-surface hover:bg-surface-container px-3 py-1.5 rounded-lg transition-all" href="#about">About</a>
+</div>
+<div class="flex items-center gap-3">
+<button class="text-label-md font-label-md text-primary dark:text-inverse-primary px-4 py-2 rounded-lg hover:bg-surface-container transition-all active:scale-[0.98]">
+          Admin Login
+        </button>
+<button class="bg-primary text-on-primary text-label-md font-label-md px-4 py-2 rounded-lg shadow-sm hover:opacity-95 transition-all active:scale-[0.98]">
+          Get Started
+        </button>
+</div>
+</div>
+</header>
+<main class="w-full overflow-hidden">
+<!-- Hero Section -->
+<section class="relative pt-16 pb-24 px-4 md:px-space-xl max-w-7xl mx-auto flex flex-col items-center text-center">
+<div class="absolute inset-0 -z-10 flex items-center justify-center pointer-events-none opacity-40">
+<div class="w-[600px] h-[600px] bg-primary-fixed/30 rounded-full blur-3xl"></div>
+</div>
+<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-outline-variant/50 text-primary mb-6 text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+        Next-Gen Student Voice Analytics
+      </div>
+<h1 class="font-headline-xl text-headline-xl md:text-5xl text-on-surface max-w-3xl tracking-tight mb-6">
+        Your Voice Matters. We Make It Heard.
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mb-10">
+        An intelligent student feedback platform that transforms student opinions into actionable insights.
+      </p>
+<div class="flex flex-col sm:flex-row gap-4 w-full justify-center max-w-md mb-16">
+<button class="flex items-center justify-center gap-2 bg-primary text-on-primary px-6 py-3 rounded-lg font-label-md hover:opacity-95 transition-all shadow-sm active:scale-[0.98]">
+          Get Started
+          <span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+<button class="flex items-center justify-center gap-2 bg-surface-container-low border border-outline-variant text-on-surface px-6 py-3 rounded-lg font-label-md hover:bg-surface-container transition-all active:scale-[0.98]">
+          Admin Login
+        </button>
+</div>
+<!-- Hero UI Preview Card / Dashboard Mockup -->
+<div class="w-full bg-surface-container-lowest rounded-xl border border-outline-variant/60 shadow-xl p-6 md:p-8 text-left relative overflow-hidden">
+<div class="absolute top-0 right-0 p-6 hidden md:block">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-label-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+            Live AI Feed Active
+          </span>
+</div>
+<div class="flex items-center gap-3 mb-6">
+<div class="w-3 h-3 rounded-full bg-error"></div>
+<div class="w-3 h-3 rounded-full bg-secondary"></div>
+<div class="w-3 h-3 rounded-full bg-tertiary"></div>
+<span class="text-body-sm text-outline ml-2 font-mono">scholarflow://dashboard/live-summary</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-low p-5 rounded-lg border border-outline-variant/30">
+<div class="flex items-center justify-between mb-3">
+<span class="text-label-sm text-on-surface-variant font-medium">Total Feedback Processed</span>
+<span class="material-symbols-outlined text-primary">forum</span>
+</div>
+<div class="text-headline-lg text-on-surface">12,480</div>
+<span class="text-body-sm text-tertiary flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-xs">trending_up</span> +14% this week
+            </span>
+</div>
+<div class="bg-surface-container-low p-5 rounded-lg border border-outline-variant/30">
+<div class="flex items-center justify-between mb-3">
+<span class="text-label-sm text-on-surface-variant font-medium">Overall Sentiment Score</span>
+<span class="material-symbols-outlined text-secondary">analytics</span>
+</div>
+<div class="text-headline-lg text-on-surface">84.2% Positive</div>
+<span class="text-body-sm text-secondary flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-xs">sentiment_satisfied</span> High satisfaction
+            </span>
+</div>
+<div class="bg-surface-container-low p-5 rounded-lg border border-outline-variant/30">
+<div class="flex items-center justify-between mb-3">
+<span class="text-label-sm text-on-surface-variant font-medium">Actionable Issues Resolved</span>
+<span class="material-symbols-outlined text-tertiary">task_alt</span>
+</div>
+<div class="text-headline-lg text-on-surface">342 / 365</div>
+<span class="text-body-sm text-tertiary flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-xs">check</span> 93% resolution rate
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- Features Section -->
+<section class="py-24 px-4 md:px-space-xl max-w-7xl mx-auto" id="features">
+<div class="text-center max-w-2xl mx-auto mb-16">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-3">Powerful Capabilities</h2>
+<h3 class="font-headline-xl text-headline-xl text-on-surface">Designed for clarity, speed, and real change</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+<!-- Feature 1 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-primary-fixed flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">AI-Powered Summarisation</h4>
+<p class="text-body-md text-on-surface-variant">Automatically distills thousands of individual student comments into concise, actionable executive summaries.</p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">lock</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Anonymous Feedback</h4>
+<p class="text-body-md text-on-surface-variant">Encourages honest and fearless student expression through secure, cryptographically protected anonymity channels.</p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary-fixed-dim mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">sentiment_satisfied</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Sentiment Analysis</h4>
+<p class="text-body-md text-on-surface-variant">Continuously evaluates campus-wide emotional tone to catch dissatisfaction spikes before they escalate.</p>
+</div>
+<!-- Feature 4 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-primary-fixed flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">troubleshoot</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Smart Issue Detection</h4>
+<p class="text-body-md text-on-surface-variant">Flags repeating operational friction points across facilities, exams, and course delivery instantly.</p>
+</div>
+<!-- Feature 5 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Department-Wise Analytics</h4>
+<p class="text-body-md text-on-surface-variant">Isolate and analyze feedback metrics specifically by faculty, department, or administrative division.</p>
+</div>
+<!-- Feature 6 -->
+<div class="bg-surface-container-lowest p-8 rounded-xl border border-outline-variant/50 shadow-sm hover:border-primary transition-all group">
+<div class="w-12 h-12 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary-fixed-dim mb-6 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">update</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-on-surface mb-2">Real-Time Feedback Tracking</h4>
+<p class="text-body-md text-on-surface-variant">Keep students informed as administrators acknowledge, investigate, and resolve submitted issues in real-time.</p>
+</div>
+</div>
+</section>
+<!-- How It Works Section -->
+<section class="py-24 bg-surface-container-low border-y border-outline-variant/30 px-4 md:px-space-xl" id="how-it-works">
+<div class="max-w-7xl mx-auto">
+<div class="text-center max-w-2xl mx-auto mb-16">
+<h2 class="font-headline-lg text-headline-lg text-primary mb-3">Workflow Pipeline</h2>
+<h3 class="font-headline-xl text-headline-xl text-on-surface">How ScholarFlow AI Works</h3>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-5 gap-6 relative">
+<!-- Step 1 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/50 flex flex-col items-center text-center relative">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center font-bold mb-4">01</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Students submit feedback</h4>
+<p class="text-body-sm text-on-surface-variant">Through an intuitive web or mobile portal securely and anonymously.</p>
+</div>
+<!-- Step 2 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/50 flex flex-col items-center text-center relative">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center font-bold mb-4">02</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">AI analyses feedback</h4>
+<p class="text-body-sm text-on-surface-variant">Natural language processing extracts context, tone, and thematic clusters.</p>
+</div>
+<!-- Step 3 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/50 flex flex-col items-center text-center relative">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center font-bold mb-4">03</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Common problems are identified</h4>
+<p class="text-body-sm text-on-surface-variant">System groups isolated complaints into major systemic opportunities.</p>
+</div>
+<!-- Step 4 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/50 flex flex-col items-center text-center relative">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center font-bold mb-4">04</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">College administrators receive actionable insights</h4>
+<p class="text-body-sm text-on-surface-variant">Delivered cleanly through structured departmental dashboards.</p>
+</div>
+<!-- Step 5 -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/50 flex flex-col items-center text-center relative">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center font-bold mb-4">05</div>
+<h4 class="font-headline-sm text-headline-sm text-on-surface mb-2">Administrators track resolutions</h4>
+<p class="text-body-sm text-on-surface-variant">Closing the loop and communicating fixes transparently to the student body.</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Call to Action Banner -->
+<section class="py-20 px-4 md:px-space-xl max-w-5xl mx-auto text-center">
+<div class="bg-primary text-on-primary rounded-2xl p-10 md:p-16 relative overflow-hidden shadow-xl">
+<div class="absolute -right-16 -top-16 w-64 h-64 bg-secondary-container rounded-full blur-2xl opacity-50"></div>
+<h2 class="font-headline-xl text-headline-xl text-on-primary mb-4 relative z-10">Ready to transform your campus feedback?</h2>
+<p class="text-body-lg text-on-primary-container max-w-xl mx-auto mb-8 relative z-10">Join leading universities relying on ScholarFlow AI to bridge the gap between students and administration.</p>
+<button class="bg-surface-container-lowest text-primary px-8 py-3.5 rounded-lg font-label-md font-bold hover:bg-surface transition-all shadow-md relative z-10 active:scale-[0.98]">
+          Get Started Today
+        </button>
+</div>
+</section>
+</main>
+<!-- Professional Footer -->
+<footer class="bg-surface dark:bg-inverse-surface border-t border-outline-variant/30 py-12 px-4 md:px-space-xl" id="about">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-8">
+<div class="flex flex-col items-center md:items-start gap-2">
+<div class="text-headline-md font-headline-md font-bold text-primary dark:text-inverse-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-xl" style="font-variation-settings: 'FILL' 1;">neurology</span>
+          ScholarFlow AI
+        </div>
+<p class="text-body-sm text-on-surface-variant">Empowering student voices through intelligent summarisation.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-8 text-label-md">
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#about">About</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#features">Features</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#contact">Contact</a>
+<a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#privacy">Privacy Policy</a>
+</div>
+<div class="text-body-sm text-on-surface-variant">
+        © 2025 ScholarFlow AI. All rights reserved.
+      </div>
+</div>
+</footer>
+</body></html>
+
+<!-- Student Dashboard - ScholarFlow AI -->
+<!DOCTYPE html>
+
+<html class="h-full" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ScholarFlow AI - Student Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-highest": "#e1e3e4",
+            "on-primary-fixed-variant": "#3323cc",
+            "on-primary-container": "#dad7ff",
+            "tertiary-fixed-dim": "#4edea3",
+            "on-surface-variant": "#464555",
+            "primary-fixed-dim": "#c3c0ff",
+            "surface-container-low": "#f3f4f5",
+            "surface-variant": "#e1e3e4",
+            "secondary": "#712ae2",
+            "primary-fixed": "#e2dfff",
+            "surface-tint": "#4d44e3",
+            "on-tertiary-container": "#67f4b7",
+            "outline": "#777587",
+            "secondary-fixed": "#eaddff",
+            "on-secondary-fixed-variant": "#5a00c6",
+            "on-tertiary-fixed": "#002113",
+            "on-tertiary-fixed-variant": "#005236",
+            "inverse-primary": "#c3c0ff",
+            "surface-container-high": "#e7e8e9",
+            "primary-container": "#4f46e5",
+            "on-primary-fixed": "#0f0069",
+            "surface-dim": "#d9dadb",
+            "on-surface": "#191c1d",
+            "outline-variant": "#c7c4d8",
+            "on-tertiary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-background": "#191c1d",
+            "on-secondary-fixed": "#25005a",
+            "on-secondary-container": "#fffbff",
+            "secondary-container": "#8a4cfc",
+            "tertiary-fixed": "#6ffbbe",
+            "surface-container": "#edeeef",
+            "surface": "#f8f9fa",
+            "error": "#ba1a1a",
+            "background": "#f8f9fa",
+            "inverse-on-surface": "#f0f1f2",
+            "tertiary-container": "#006e4b",
+            "on-error-container": "#93000a",
+            "tertiary": "#005338",
+            "secondary-fixed-dim": "#d2bbff",
+            "primary": "#3525cd",
+            "on-error": "#ffffff",
+            "error-container": "#ffdad6",
+            "inverse-surface": "#2e3132",
+            "surface-bright": "#f8f9fa"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "headline-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-xl": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"]
+          },
+          "fontSize": {
+            "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }],
+            "label-md": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["16px", { "lineHeight": "24px", "fontWeight": "500" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md h-full flex flex-col md:flex-row overflow-hidden">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden md:flex flex-col justify-between w-64 h-screen p-space-md bg-surface-container-low border-r border-outline-variant shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Header -->
+<div class="flex items-center gap-space-md px-space-xs">
+<div class="w-10 h-10 rounded-xl bg-primary-container flex items-center justify-center text-on-primary-container shadow-sm">
+<span class="material-symbols-outlined text-2xl">school</span>
+</div>
+<div>
+<h2 class="text-headline-md font-bold text-primary">Student Hub</h2>
+<p class="text-label-sm text-on-surface-variant">ScholarFlow AI</p>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-space-xs">
+<!-- Active Item -->
+<a class="flex items-center gap-space-md px-space-md py-space-sm bg-primary-container text-on-primary-container font-bold rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-md">Dashboard</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">rate_review</span>
+<span class="text-label-md">Submit Feedback</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">history</span>
+<span class="text-label-md">My Feedback History</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="text-label-md">AI Summaries</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">analytics</span>
+<span class="text-label-md">Analytics</span>
+</a>
+<a class="flex items-center gap-space-md px-space-md py-space-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface rounded-lg transition-all duration-200" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-label-md">Settings</span>
+</a>
+</nav>
+</div>
+<!-- CTA / Footer Card -->
+<div class="p-space-md rounded-xl bg-surface-container border border-outline-variant flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">bolt</span>
+<span class="text-label-md font-bold text-on-surface">AI Assistant</span>
+</div>
+<p class="text-body-sm text-on-surface-variant">Instant summarization and resolution tracking active.</p>
+<button class="w-full mt-space-xs py-2 bg-primary text-on-primary rounded-lg text-label-md font-bold shadow-sm hover:opacity-95 transition-all" onclick="openModal()">New Report</button>
+</div>
+</aside>
+<!-- Main Content Wrapper -->
+<div class="flex-1 flex flex-col h-screen overflow-hidden">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-4 md:px-space-lg py-space-sm bg-surface border-b border-outline-variant shrink-0">
+<div class="flex items-center gap-space-md w-full max-w-md">
+<div class="md:hidden flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-xl">school</span>
+</div>
+</div>
+<!-- Search bar -->
+<div class="relative w-full">
+<span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-lg">search</span>
+</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary transition-all" placeholder="Search feedback, categories, or AI summaries..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<button class="relative p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-all">
+<span class="material-symbols-outlined text-xl">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full"></span>
+</button>
+<div class="flex items-center gap-space-sm pl-space-sm border-l border-outline-variant">
+<img class="w-9 h-9 rounded-full object-cover border border-outline-variant" data-alt="A professional student portrait photograph of a young university scholar smiling confidently in a modern campus library with soft natural lighting and blurred bookshelves in the background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB2hg1PJHpjCbHt0XVNpawEybw0_DPhM1KpILQjCB0B59ALVOz95PmRdNvDCH3cX1W0rrGcOr3Aw6BGwKcKPaSM4N-cbc7iAtu69gJIaaxwx1io2YSSnzNRAQ7jwroRwKUYygNVroeWvh8k1wuKj3hnpwITUSmX_osKfS4ZmD82gn9JAQty5bqBPz_Y-EO_vFd6aajHTGNEd3dypwItjVFj-jj7c11WCMeg8EqvJJQN"/>
+<div class="hidden sm:block text-left">
+<div class="text-label-md font-bold text-on-surface">Alex Mercer</div>
+<div class="text-label-sm text-on-surface-variant">CSE • Year 3</div>
+</div>
+</div>
+</div>
+</header>
+<!-- Scrollable Canvas Area -->
+<main class="flex-1 overflow-y-auto p-4 md:p-space-lg flex flex-col gap-space-xl">
+<!-- Welcome Banner & Quick Action -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-space-md bg-surface-container-low p-space-lg rounded-xl border border-outline-variant">
+<div>
+<h1 class="text-headline-lg font-bold text-on-surface">Welcome back, Alex</h1>
+<p class="text-body-md text-on-surface-variant mt-space-xs">Here is the real-time status of your academic feedback and AI-analyzed campus reports.</p>
+</div>
+<button class="flex items-center gap-space-sm px-space-lg py-3 bg-primary text-on-primary rounded-xl font-bold shadow-md hover:opacity-95 transition-all" onclick="openModal()">
+<span class="material-symbols-outlined">add_circle</span>
+<span>Submit Feedback</span>
+</button>
+</div>
+<!-- KPI Summary Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-label-md text-on-surface-variant font-medium">Total Feedback Submitted</span>
+<div class="p-2 rounded-lg bg-primary-fixed text-on-primary-fixed">
+<span class="material-symbols-outlined text-xl">assignment</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-sm">
+<span class="text-headline-xl font-bold text-on-surface">12</span>
+<span class="text-label-sm text-tertiary-container font-bold flex items-center">+2 this month</span>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-label-md text-on-surface-variant font-medium">Feedback Under Review</span>
+<div class="p-2 rounded-lg bg-secondary-fixed text-on-secondary-fixed">
+<span class="material-symbols-outlined text-xl">hourglass_top</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-sm">
+<span class="text-headline-xl font-bold text-on-surface">3</span>
+<span class="text-label-sm text-on-surface-variant">Active processing</span>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-label-md text-on-surface-variant font-medium">Resolved Complaints</span>
+<div class="p-2 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="material-symbols-outlined text-xl">task_alt</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-sm">
+<span class="text-headline-xl font-bold text-on-surface">8</span>
+<span class="text-label-sm text-tertiary-container font-bold">66.7% success rate</span>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<div class="flex justify-between items-start">
+<span class="text-label-md text-on-surface-variant font-medium">AI Satisfaction Score</span>
+<div class="p-2 rounded-lg bg-primary-container text-on-primary-container">
+<span class="material-symbols-outlined text-xl">auto_awesome</span>
+</div>
+</div>
+<div class="flex items-baseline gap-space-sm">
+<span class="text-headline-xl font-bold text-on-surface">92%</span>
+<span class="text-label-sm text-tertiary-container font-bold flex items-center">High accuracy</span>
+</div>
+</div>
+</div>
+<!-- Bento Grid Section: AI Summary & Quick Stats -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-md">
+<!-- AI Summary Block (Spans 2 Cols) -->
+<div class="lg:col-span-2 bg-gradient-to-br from-surface-container-lowest to-surface-container-low p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">auto_awesome</span>
+<h3 class="text-headline-md font-bold text-on-surface">AI Department Feedback Synthesis</h3>
+</div>
+<span class="px-3 py-1 rounded-full text-label-sm bg-primary-fixed text-on-primary-fixed font-bold">Updated Today</span>
+</div>
+<p class="text-body-md text-on-surface-variant leading-relaxed">
+            Recent submissions across the Computer Science Department highlight strong satisfaction with practical lab sessions, while pointing out recurring Wi-Fi connectivity bottlenecks in Block C lecture halls. Administration has flagged 3 tickets for priority hardware upgrades scheduled for next week.
+          </p>
+<div class="flex items-center gap-space-md pt-space-sm border-t border-outline-variant">
+<div class="flex items-center gap-space-xs text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-primary">check_circle</span>
+<span>Categorized 12 issues</span>
+</div>
+<div class="flex items-center gap-space-xs text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-primary">bolt</span>
+<span>Avg response time: 4.2 hrs</span>
+</div>
+</div>
+</div>
+<!-- Sentiment Quick Meter -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl border border-outline-variant flex flex-col justify-between gap-space-md shadow-sm">
+<h3 class="text-headline-md font-bold text-on-surface">Campus Sentiment</h3>
+<div class="flex flex-col gap-space-sm">
+<div class="flex justify-between text-label-md">
+<span class="text-on-surface-variant">Positive Academic Tone</span>
+<span class="font-bold text-on-surface">84%</span>
+</div>
+<div class="w-full bg-surface-container h-3 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 84%;"></div>
+</div>
+</div>
+<p class="text-body-sm text-on-surface-variant">Based on semantic analysis of 1,420 student reports submitted this semester.</p>
+</div>
+</div>
+<!-- Recent Feedback Table -->
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden shadow-sm flex flex-col">
+<div class="p-space-lg border-b border-outline-variant flex justify-between items-center">
+<div>
+<h3 class="text-headline-md font-bold text-on-surface">Recent Feedback History</h3>
+<p class="text-body-sm text-on-surface-variant mt-space-xs">Track real-time resolution statuses and administrative notes.</p>
+</div>
+<button class="text-label-md font-bold text-primary hover:underline">View All</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-label-sm text-on-surface-variant">
+<th class="p-space-md font-medium">Feedback Title & ID</th>
+<th class="p-space-md font-medium">Category</th>
+<th class="p-space-md font-medium">Department</th>
+<th class="p-space-md font-medium">Priority</th>
+<th class="p-space-md font-medium">Status</th>
+<th class="p-space-md font-medium text-right">Date</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-md">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-md">
+<div class="font-bold text-on-surface">Wi-Fi Disconnects in Block C Lab</div>
+<div class="text-body-sm text-on-surface-variant">ID: #SF-8492</div>
+</td>
+<td class="p-space-md"><span class="px-2.5 py-1 rounded-md text-label-sm bg-surface-container font-medium text-on-surface">Internet/Wi-Fi</span></td>
+<td class="p-space-md text-on-surface-variant">CSE</td>
+<td class="p-space-md"><span class="px-2 py-0.5 rounded text-label-sm bg-error-container text-on-error-container font-bold">High</span></td>
+<td class="p-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-secondary-fixed text-on-secondary-fixed font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span> Under Review
+                  </span>
+</td>
+<td class="p-space-md text-right text-on-surface-variant text-body-sm">Oct 24, 2023</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-md">
+<div class="font-bold text-on-surface">Library Quiet Zone Noise Disturbance</div>
+<div class="text-body-sm text-on-surface-variant">ID: #SF-8410</div>
+</td>
+<td class="p-space-md"><span class="px-2.5 py-1 rounded-md text-label-sm bg-surface-container font-medium text-on-surface">Library</span></td>
+<td class="p-space-md text-on-surface-variant">General</td>
+<td class="p-space-md"><span class="px-2 py-0.5 rounded text-label-sm bg-surface-container font-medium text-on-surface-variant">Medium</span></td>
+<td class="p-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-tertiary-fixed text-on-tertiary-fixed font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span> Resolved
+                  </span>
+</td>
+<td class="p-space-md text-right text-on-surface-variant text-body-sm">Oct 20, 2023</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="p-space-md">
+<div class="font-bold text-on-surface">Request for Additional Compilers in Linux Lab</div>
+<div class="text-body-sm text-on-surface-variant">ID: #SF-8399</div>
+</td>
+<td class="p-space-md"><span class="px-2.5 py-1 rounded-md text-label-sm bg-surface-container font-medium text-on-surface">Academics</span></td>
+<td class="p-space-md text-on-surface-variant">CSE</td>
+<td class="p-space-md"><span class="px-2 py-0.5 rounded text-label-sm bg-surface-container font-medium text-on-surface-variant">Low</span></td>
+<td class="p-space-md">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-label-sm bg-surface-container text-on-surface-variant font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Pending
+                  </span>
+</td>
+<td class="p-space-md text-right text-on-surface-variant text-body-sm">Oct 18, 2023</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+<!-- Submit Feedback Modal / Drawer -->
+<div class="fixed inset-0 bg-inverse-surface/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" id="feedbackModal">
+<div class="bg-surface-container-lowest w-full max-w-2xl rounded-2xl border border-outline-variant shadow-2xl flex flex-col max-h-[90vh] overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+<!-- Modal Header -->
+<div class="px-space-lg py-space-md border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary">rate_review</span>
+<h2 class="text-headline-md font-bold text-on-surface">Submit Academic Feedback</h2>
+</div>
+<button class="p-2 rounded-full hover:bg-surface-container text-on-surface-variant transition-all" onclick="closeModal()">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<!-- Modal Body Form -->
+<div class="p-space-lg overflow-y-auto flex flex-col gap-space-md">
+<form class="flex flex-col gap-space-md">
+<!-- Title -->
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Feedback Title</label>
+<input class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary" placeholder="e.g., Projector malfunction in Hall 4B" type="text"/>
+</div>
+<!-- Category & Department Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Category</label>
+<select class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary">
+<option>Academics</option>
+<option>Faculty</option>
+<option>Infrastructure</option>
+<option>Library</option>
+<option>Hostel</option>
+<option>Transportation</option>
+<option>Canteen</option>
+<option>Internet/Wi-Fi</option>
+<option>Administration</option>
+<option>Student Support</option>
+</select>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Department</label>
+<select class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary">
+<option>CSE</option>
+<option>ECE</option>
+<option>Mechanical</option>
+<option>Civil</option>
+<option>Electrical</option>
+<option>Chemical</option>
+<option>Biotech</option>
+<option>General Administration</option>
+</select>
+</div>
+</div>
+<!-- Academic Year & Priority Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Academic Year</label>
+<select class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary">
+<option>Year 1 (Freshman)</option>
+<option>Year 2 (Sophomore)</option>
+<option>Year 3 (Junior)</option>
+<option>Year 4 (Senior)</option>
+<option>Postgraduate / PhD</option>
+</select>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Priority</label>
+<select class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary">
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+<option>Urgent</option>
+</select>
+</div>
+</div>
+<!-- Description -->
+<div class="flex flex-col gap-space-xs">
+<label class="text-label-md font-medium text-on-surface">Description</label>
+<textarea class="w-full px-space-md py-2.5 bg-surface border border-outline-variant rounded-lg text-body-md text-on-surface focus:outline-none focus:border-primary" placeholder="Provide detailed context, location specifics, and expected resolution..." rows="4"></textarea>
+</div>
+<!-- Optional Attachment & Anonymous Toggle -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-space-md pt-space-xs">
+<div class="flex items-center gap-space-sm">
+<input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="anon" type="checkbox"/>
+<label class="text-label-md text-on-surface font-medium" for="anon">Anonymous Submission</label>
+</div>
+<div class="flex items-center gap-space-sm">
+<label class="cursor-pointer px-3 py-2 bg-surface border border-outline-variant rounded-lg text-label-md font-medium text-on-surface hover:bg-surface-container flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-sm">attach_file</span>
+<span>Attach File</span>
+<input class="hidden" type="file"/>
+</label>
+</div>
+</div>
+</form>
+</div>
+<!-- Modal Footer -->
+<div class="px-space-lg py-space-md border-t border-outline-variant flex justify-end gap-space-sm bg-surface-container-low">
+<button class="px-4 py-2 rounded-lg text-label-md font-medium text-on-surface-variant hover:bg-surface-container" onclick="closeModal()">Cancel</button>
+<button class="px-6 py-2 bg-primary text-on-primary rounded-lg text-label-md font-bold shadow-sm hover:opacity-95" onclick="closeModal()">Submit Report</button>
+</div>
+</div>
+</div>
+<!-- Modal Script Interaction -->
+<script>
+    const modal = document.getElementById('feedbackModal');
+    function openModal() {
+      modal.classList.remove('hidden');
+    }
+    function closeModal() {
+      modal.classList.add('hidden');
+    }
+    window.onclick = function(event) {
+      if (event.target == modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body></html>

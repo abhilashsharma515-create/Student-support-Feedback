@@ -1,0 +1,6 @@
+{
+  "name": "Student Support Feedback Summariser",
+  "description": "ScholarFlow AI — an AI-powered college student feedback collection, sentiment analysis, clustering, and administrative resolution platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
