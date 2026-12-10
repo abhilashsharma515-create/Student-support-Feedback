@@ -1,14 +1,14 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth, logOutFirebase, signInWithGoogle } from '../lib/firebase';
-import { apiRequest, setMemorySessionToken } from '../lib/api';
+import { apiRequest, getSessionToken, setSessionToken } from '../lib/api';
 import type { UserProfile } from '../shared/types';
 
 interface AuthContextValue {
   profile: UserProfile | null;
   loading: boolean;
   geminiConfigured: boolean;
-  loginWithGoogle: () => Promise<UserProfile>;
+  loginWithGoogle: (portal?: 'student' | 'admin') => Promise<UserProfile>;
   loginWithCredentials: (input: {
     email: string;
     password: string;
@@ -47,16 +47,48 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
+
+    const restoreLocalSession = async () => {
+      if (!getSessionToken()) {
+        return false;
+      }
+      try {
+        await fetchServerProfile();
+        return true;
+      } catch {
+        setSessionToken(null);
+        if (active) setProfile(null);
+        return false;
+      }
+    };
+
+    const initPromise = restoreLocalSession().then((restored) => {
+      if (active && restored) {
+        setLoading(false);
+      }
+      return restored;
+    });
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      await initPromise;
       if (!active) return;
+
+      // Preserve active email/password session instead of letting Firebase overwrite it
+      if (getSessionToken()) {
+        if (active) setLoading(false);
+        return;
+      }
+
       if (firebaseUser) {
         try {
-          setMemorySessionToken(null);
           await fetchServerProfile();
         } catch {
           if (active) setProfile(null);
         }
+      } else if (active) {
+        setProfile(null);
       }
+
       if (active) setLoading(false);
     });
 
@@ -66,10 +98,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [fetchServerProfile]);
 
-  const loginWithGoogle = async (): Promise<UserProfile> => {
-    setMemorySessionToken(null);
+  const loginWithGoogle = async (portal: 'student' | 'admin' = 'student'): Promise<UserProfile> => {
+    setSessionToken(null);
     await signInWithGoogle();
-    return fetchServerProfile();
+    const data = await apiRequest<{ profile: UserProfile; geminiConfigured: boolean }>('/api/auth/me');
+    if (portal === 'admin' && data.profile.role !== 'admin') {
+      await logOutFirebase().catch(() => {});
+      throw new Error(
+        'This Google account does not have administrator access. Please sign in on the Student Portal instead.',
+      );
+    }
+    setProfile(data.profile);
+    setGeminiConfigured(data.geminiConfigured);
+    return data.profile;
   };
 
   const loginWithCredentials = async (input: {
@@ -77,13 +118,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     password: string;
     portal: 'student' | 'admin';
   }): Promise<UserProfile> => {
-    const res = await apiRequest<{ token: string; profile: UserProfile }>('/api/auth/login', {
-      method: 'POST',
-      requireAuth: false,
-      body: JSON.stringify(input),
-    });
-    setMemorySessionToken(res.token);
+    const res = await apiRequest<{ token: string; profile: UserProfile; geminiConfigured?: boolean }>(
+      '/api/auth/login',
+      {
+        method: 'POST',
+        requireAuth: false,
+        body: JSON.stringify(input),
+      },
+    );
+    await logOutFirebase().catch(() => {});
+    setSessionToken(res.token);
     setProfile(res.profile);
+    if (typeof res.geminiConfigured === 'boolean') {
+      setGeminiConfigured(res.geminiConfigured);
+    }
     return res.profile;
   };
 
@@ -94,13 +142,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     department: string;
     academicYear: string;
   }): Promise<UserProfile> => {
-    const res = await apiRequest<{ token: string; profile: UserProfile }>('/api/auth/register', {
-      method: 'POST',
-      requireAuth: false,
-      body: JSON.stringify(input),
-    });
-    setMemorySessionToken(res.token);
+    const res = await apiRequest<{ token: string; profile: UserProfile; geminiConfigured?: boolean }>(
+      '/api/auth/register',
+      {
+        method: 'POST',
+        requireAuth: false,
+        body: JSON.stringify(input),
+      },
+    );
+    await logOutFirebase().catch(() => {});
+    setSessionToken(res.token);
     setProfile(res.profile);
+    if (typeof res.geminiConfigured === 'boolean') {
+      setGeminiConfigured(res.geminiConfigured);
+    }
     return res.profile;
   };
 
@@ -109,13 +164,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     email: string;
     password: string;
   }): Promise<UserProfile> => {
-    const res = await apiRequest<{ token: string; profile: UserProfile }>('/api/auth/claim-admin', {
-      method: 'POST',
-      requireAuth: false,
-      body: JSON.stringify(input),
-    });
-    setMemorySessionToken(res.token);
+    const res = await apiRequest<{ token: string; profile: UserProfile; geminiConfigured?: boolean }>(
+      '/api/auth/claim-admin',
+      {
+        method: 'POST',
+        requireAuth: false,
+        body: JSON.stringify(input),
+      },
+    );
+    await logOutFirebase().catch(() => {});
+    setSessionToken(res.token);
     setProfile(res.profile);
+    if (typeof res.geminiConfigured === 'boolean') {
+      setGeminiConfigured(res.geminiConfigured);
+    }
     return res.profile;
   };
 
@@ -133,7 +195,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    setMemorySessionToken(null);
+    setSessionToken(null);
     setProfile(null);
     try {
       await logOutFirebase();

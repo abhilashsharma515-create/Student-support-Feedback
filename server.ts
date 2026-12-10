@@ -2,7 +2,6 @@ import 'dotenv/config';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import express from 'express';
-import { createServer as createViteServer } from 'vite';
 import { and, desc, eq, inArray, ne, or } from 'drizzle-orm';
 import { db } from './src/db/index.ts';
 import {
@@ -17,12 +16,15 @@ import {
 } from './src/db/schema.ts';
 import { ensureSeedData } from './src/db/seed.ts';
 import {
+  createAuthRateLimiter,
   createSessionToken,
   hashPassword,
   INITIAL_ADMIN_EMAIL,
+  isAdminSetupClaimed,
   requireAdmin,
   requireAuth,
   serializeProfile,
+  timingSafeEqualStrings,
   verifyPassword,
   type AuthRequest,
 } from './src/server/auth.ts';
@@ -34,6 +36,7 @@ import {
   isGeminiConfigured,
 } from './src/server/gemini.ts';
 import {
+  ACADEMIC_YEARS,
   ADMIN_STATUS_OPTIONS,
   DEPARTMENTS,
   type FeedbackItem,
@@ -189,14 +192,25 @@ app.get('/api/public/stats', async (_req, res) => {
 // ============================================================================
 // AUTHENTICATION ROUTES (Firebase Auth + Server-Verified Email/Password)
 // ============================================================================
+const loginRateLimiter = createAuthRateLimiter({ windowMs: 15 * 60 * 1000, maxAttempts: 20 });
+const registerRateLimiter = createAuthRateLimiter({ windowMs: 15 * 60 * 1000, maxAttempts: 10 });
+
+const applyLoginRateLimit = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  loginRateLimiter.middleware(req, res, next);
+};
+
+const applyRegisterRateLimit = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  registerRateLimiter.middleware(req, res, next);
+};
+
 app.get('/api/auth/admin-status', async (_req, res) => {
   try {
     await ensureSeedData();
     const hasEnvPasscode = Boolean(process.env['ADMIN_PASSCODE']?.trim());
     const admins = await db.select().from(profiles).where(eq(profiles.role, 'admin'));
-    const hasClaimedAdminPassword = admins.some((a) => Boolean(a.passwordHash));
+    const hasClaimedAdmin = isAdminSetupClaimed(admins);
     res.json({
-      needsClaim: !hasEnvPasscode && !hasClaimedAdminPassword,
+      needsClaim: !hasEnvPasscode && !hasClaimedAdmin,
       hasEnvPasscode,
     });
   } catch (error) {
@@ -205,7 +219,7 @@ app.get('/api/auth/admin-status', async (_req, res) => {
   }
 });
 
-app.post('/api/auth/register', async (req, res) => {
+app.post('/api/auth/register', applyRegisterRateLimit, async (req, res) => {
   try {
     await ensureSeedData();
     const fullName = String(req.body?.fullName ?? '').trim();
@@ -228,6 +242,10 @@ app.post('/api/auth/register', async (req, res) => {
     }
     if (!DEPARTMENTS.includes(department as (typeof DEPARTMENTS)[number])) {
       res.status(400).json({ error: 'Please select a valid academic department.' });
+      return;
+    }
+    if (!ACADEMIC_YEARS.includes(academicYear as (typeof ACADEMIC_YEARS)[number])) {
+      res.status(400).json({ error: 'Please select a valid academic year.' });
       return;
     }
 
@@ -255,14 +273,18 @@ app.post('/api/auth/register', async (req, res) => {
       .returning();
 
     const token = createSessionToken(created);
-    res.status(201).json({ token, profile: serializeProfile(created) });
+    res.status(201).json({
+      token,
+      profile: serializeProfile(created),
+      geminiConfigured: isGeminiConfigured(),
+    });
   } catch (error) {
     console.error('Student registration error:', error);
     res.status(500).json({ error: 'Could not complete registration. Please try again.' });
   }
 });
 
-app.post('/api/auth/claim-admin', async (req, res) => {
+app.post('/api/auth/claim-admin', applyLoginRateLimit, async (req, res) => {
   try {
     await ensureSeedData();
     const hasEnvPasscode = Boolean(process.env['ADMIN_PASSCODE']?.trim());
@@ -272,7 +294,7 @@ app.post('/api/auth/claim-admin', async (req, res) => {
     }
 
     const existingAdmins = await db.select().from(profiles).where(eq(profiles.role, 'admin'));
-    if (existingAdmins.some((a) => Boolean(a.passwordHash))) {
+    if (isAdminSetupClaimed(existingAdmins)) {
       res.status(403).json({ error: 'Administrator credentials have already been claimed. Please sign in.' });
       return;
     }
@@ -281,6 +303,10 @@ app.post('/api/auth/claim-admin', async (req, res) => {
     const email = String(req.body?.email ?? '').trim().toLowerCase();
     const password = String(req.body?.password ?? '');
 
+    if (fullName.length < 2 || fullName.length > 100) {
+      res.status(400).json({ error: 'Administrator name must be between 2 and 100 characters.' });
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       res.status(400).json({ error: 'Please provide a valid administrator email address.' });
       return;
@@ -295,9 +321,23 @@ app.post('/api/auth/claim-admin', async (req, res) => {
 
     let adminProfile: typeof profiles.$inferSelect;
     if (existingByEmail[0]) {
+      if (existingByEmail[0].role !== 'admin') {
+        res.status(409).json({
+          error: 'An account with this email already exists as a student. Use a different administrator email.',
+        });
+        return;
+      }
       const [updated] = await db
         .update(profiles)
-        .set({ fullName, passwordHash, role: 'admin', department: 'General Administration' })
+        .set({
+          uid: existingByEmail[0].uid.startsWith('seed-')
+            ? `admin-${crypto.randomUUID()}`
+            : existingByEmail[0].uid,
+          fullName,
+          passwordHash,
+          role: 'admin',
+          department: 'General Administration',
+        })
         .where(eq(profiles.id, existingByEmail[0].id))
         .returning();
       adminProfile = updated;
@@ -318,14 +358,18 @@ app.post('/api/auth/claim-admin', async (req, res) => {
     }
 
     const token = createSessionToken(adminProfile);
-    res.status(201).json({ token, profile: serializeProfile(adminProfile) });
+    res.status(201).json({
+      token,
+      profile: serializeProfile(adminProfile),
+      geminiConfigured: isGeminiConfigured(),
+    });
   } catch (error) {
     console.error('Admin claim failed:', error);
     res.status(500).json({ error: 'Failed to set up administrator account.' });
   }
 });
 
-app.post('/api/auth/login', async (req, res) => {
+app.post('/api/auth/login', applyLoginRateLimit, async (req, res) => {
   try {
     await ensureSeedData();
     const email = String(req.body?.email ?? '').trim().toLowerCase();
@@ -336,35 +380,45 @@ app.post('/api/auth/login', async (req, res) => {
       res.status(400).json({ error: 'Email and password are required.' });
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      res.status(400).json({ error: 'Please enter a valid email address.' });
+      return;
+    }
 
     const envAdminPasscode = process.env['ADMIN_PASSCODE']?.trim();
-    if (portal === 'admin' && envAdminPasscode) {
-      const a = Buffer.from(password);
-      const b = Buffer.from(envAdminPasscode);
-      if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-        const existing = await db.select().from(profiles).where(eq(profiles.email, email)).limit(1);
-        let adminProfile = existing[0];
-        if (!adminProfile) {
-          const [created] = await db
-            .insert(profiles)
-            .values({
-              uid: `admin-${crypto.randomUUID()}`,
-              fullName: email.split('@')[0],
-              email,
-              role: 'admin',
-              department: 'General Administration',
-              academicYear: 'Postgraduate / PhD',
-            })
-            .returning();
-          adminProfile = created;
-        } else if (adminProfile.role !== 'admin') {
-          res.status(403).json({ error: 'This email does not hold administrator privileges.' });
+    if (portal === 'admin' && envAdminPasscode && timingSafeEqualStrings(password, envAdminPasscode)) {
+      const existing = await db.select().from(profiles).where(eq(profiles.email, email)).limit(1);
+      let adminProfile = existing[0];
+      if (!adminProfile) {
+        if (email !== INITIAL_ADMIN_EMAIL.toLowerCase()) {
+          res.status(403).json({
+            error: 'No administrator account exists for this email. Ask an existing administrator to add your email in Settings.',
+          });
           return;
         }
-        const token = createSessionToken(adminProfile);
-        res.json({ token, profile: serializeProfile(adminProfile) });
+        const [created] = await db
+          .insert(profiles)
+          .values({
+            uid: `admin-${crypto.randomUUID()}`,
+            fullName: email.split('@')[0],
+            email,
+            role: 'admin',
+            department: 'General Administration',
+            academicYear: 'Postgraduate / PhD',
+          })
+          .returning();
+        adminProfile = created;
+      } else if (adminProfile.role !== 'admin') {
+        res.status(403).json({ error: 'This email does not hold administrator privileges.' });
         return;
       }
+      const token = createSessionToken(adminProfile);
+      res.json({
+        token,
+        profile: serializeProfile(adminProfile),
+        geminiConfigured: isGeminiConfigured(),
+      });
+      return;
     }
 
     const rows = await db.select().from(profiles).where(eq(profiles.email, email)).limit(1);
@@ -386,7 +440,11 @@ app.post('/api/auth/login', async (req, res) => {
     }
 
     const token = createSessionToken(user);
-    res.json({ token, profile: serializeProfile(user) });
+    res.json({
+      token,
+      profile: serializeProfile(user),
+      geminiConfigured: isGeminiConfigured(),
+    });
   } catch (error) {
     console.error('Login error:', error);
     res.status(500).json({ error: 'Authentication failed. Please try again.' });
@@ -425,6 +483,14 @@ app.patch('/api/auth/profile', requireAuth, async (req: AuthRequest, res) => {
 
     if (fullName.length < 2 || fullName.length > 100) {
       res.status(400).json({ error: 'Full name must be between 2 and 100 characters.' });
+      return;
+    }
+    if (!DEPARTMENTS.includes(department as (typeof DEPARTMENTS)[number])) {
+      res.status(400).json({ error: 'Please select a valid academic department.' });
+      return;
+    }
+    if (!ACADEMIC_YEARS.includes(academicYear as (typeof ACADEMIC_YEARS)[number])) {
+      res.status(400).json({ error: 'Please select a valid academic year.' });
       return;
     }
 
@@ -570,6 +636,10 @@ app.post('/api/admin/admins', requireAuth, requireAdmin, async (req: AuthRequest
 
     if (fullName.length < 2 || fullName.length > 100) {
       res.status(400).json({ error: 'Full name must be between 2 and 100 characters.' });
+      return;
+    }
+    if (!DEPARTMENTS.includes(department as (typeof DEPARTMENTS)[number])) {
+      res.status(400).json({ error: 'Please select a valid academic department.' });
       return;
     }
     if (!passwordHash) {
@@ -1545,6 +1615,7 @@ app.post('/api/notifications/read-all', requireAuth, async (req: AuthRequest, re
 // ============================================================================
 async function startServer() {
   if (process.env['NODE_ENV'] !== 'production') {
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -1563,4 +1634,9 @@ async function startServer() {
   });
 }
 
-startServer();
+if (!process.env['VERCEL']) {
+  startServer();
+}
+
+export { app };
+export default app;

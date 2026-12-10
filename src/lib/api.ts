@@ -1,18 +1,45 @@
 import { auth } from './firebase';
 
+const SESSION_STORAGE_KEY = 'scholarflow_session_token';
 let memorySessionToken: string | null = null;
 
-export function setMemorySessionToken(token: string | null): void {
+export function setSessionToken(token: string | null): void {
   memorySessionToken = token;
+  if (typeof window !== 'undefined') {
+    try {
+      if (token) {
+        window.localStorage.setItem(SESSION_STORAGE_KEY, token);
+      } else {
+        window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage access errors in restricted browser contexts
+    }
+  }
 }
 
-export function getMemorySessionToken(): string | null {
-  return memorySessionToken;
+export function getSessionToken(): string | null {
+  if (memorySessionToken) {
+    return memorySessionToken;
+  }
+  if (typeof window !== 'undefined') {
+    try {
+      const stored = window.localStorage.getItem(SESSION_STORAGE_KEY);
+      if (stored) {
+        memorySessionToken = stored;
+        return stored;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+  return null;
 }
 
 export async function getAuthToken(): Promise<string | null> {
-  if (memorySessionToken) {
-    return memorySessionToken;
+  const localToken = getSessionToken();
+  if (localToken) {
+    return localToken;
   }
   await auth.authStateReady();
   if (auth.currentUser) {
@@ -59,6 +86,9 @@ export async function apiRequest<T>(
   const data = contentType.includes('application/json') ? await response.json() : await response.text();
 
   if (!response.ok) {
+    if (response.status === 401 && requireAuth && getSessionToken()) {
+      setSessionToken(null);
+    }
     const errObj = typeof data === 'object' && data !== null ? (data as Record<string, unknown>) : {};
     throw new ApiError(
       typeof errObj.error === 'string' ? errObj.error : `Request failed (${response.status})`,

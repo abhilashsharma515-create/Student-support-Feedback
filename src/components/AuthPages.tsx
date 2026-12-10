@@ -26,33 +26,43 @@ export function AuthPage({ portal, onNavigate }: AuthPageProps) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     setError(null);
+    setFullName('');
+    setEmail('');
+    setPassword('');
+    setStudentTab('login');
+    setNeedsAdminClaim(false);
+    setHasEnvPasscode(false);
+
     if (portal === 'admin') {
       setCheckingAdmin(true);
       apiRequest<{ needsClaim: boolean; hasEnvPasscode: boolean }>('/api/auth/admin-status', {
         requireAuth: false,
       })
         .then((res) => {
+          if (cancelled) return;
           setNeedsAdminClaim(res.needsClaim);
           setHasEnvPasscode(res.hasEnvPasscode);
         })
         .catch(() => {})
-        .finally(() => setCheckingAdmin(false));
+        .finally(() => {
+          if (!cancelled) setCheckingAdmin(false);
+        });
+    } else {
+      setCheckingAdmin(false);
     }
+
+    return () => {
+      cancelled = true;
+    };
   }, [portal]);
 
   const handleGoogleAuth = async () => {
     setError(null);
     setSubmitting(true);
     try {
-      const profile = await loginWithGoogle();
-      if (portal === 'admin' && profile.role !== 'admin') {
-        setError(
-          'Your Google account is signed in with student access. Redirecting you to the Student Portal.',
-        );
-        onNavigate('/student');
-        return;
-      }
+      const profile = await loginWithGoogle(portal);
       onNavigate(profile.role === 'admin' ? '/admin' : '/student');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Google sign-in failed.');
@@ -228,6 +238,9 @@ export function AuthPage({ portal, onNavigate }: AuthPageProps) {
                     id="auth-fullname"
                     type="text"
                     required
+                    minLength={2}
+                    maxLength={100}
+                    autoComplete="name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder={portal === 'admin' ? 'Dr. Meera Kulkarni' : 'Alex Mercer'}
@@ -244,6 +257,7 @@ export function AuthPage({ portal, onNavigate }: AuthPageProps) {
                   id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={portal === 'admin' ? 'admin@college.edu' : 'student@college.edu'}
@@ -259,7 +273,17 @@ export function AuthPage({ portal, onNavigate }: AuthPageProps) {
                   id="auth-password"
                   type="password"
                   required
-                  minLength={portal === 'student' && studentTab === 'register' || needsAdminClaim ? 8 : 1}
+                  minLength={
+                    (portal === 'student' && studentTab === 'register') || (portal === 'admin' && needsAdminClaim)
+                      ? 8
+                      : 1
+                  }
+                  maxLength={128}
+                  autoComplete={
+                    (portal === 'student' && studentTab === 'register') || (portal === 'admin' && needsAdminClaim)
+                      ? 'new-password'
+                      : 'current-password'
+                  }
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
