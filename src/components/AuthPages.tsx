@@ -45,7 +45,11 @@ export function AuthPage({ portal, onNavigate }: AuthPageProps) {
           setNeedsAdminClaim(res.needsClaim);
           setHasEnvPasscode(res.hasEnvPasscode);
         })
-        .catch(() => {})
+        .catch((err) => {
+          if (!cancelled) {
+            setError(err instanceof Error ? err.message : 'Unable to check administrator setup status.');
+          }
+        })
         .finally(() => {
           if (!cancelled) setCheckingAdmin(false);
         });
