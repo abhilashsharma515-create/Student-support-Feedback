@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { eq } from 'drizzle-orm';
-import { adminAuth } from '../lib/firebase-admin.ts';
+import { verifyFirebaseIdToken } from '../lib/firebase-admin.ts';
 import { db } from '../db/index.ts';
 import { profiles } from '../db/schema.ts';
 
@@ -334,7 +334,7 @@ export const requireAuth = async (req: AuthRequest, res: Response, next: NextFun
 
   // Path 2: Firebase Authentication ID token
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await verifyFirebaseIdToken(token);
     req.profile = await syncFirebaseUser(decoded);
     next();
   } catch (error) {

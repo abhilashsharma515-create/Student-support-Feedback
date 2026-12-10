@@ -1,7 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { initializeApp, getApps, getApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 
 function resolveFirebaseProjectId(): string {
   const fromEnv = process.env['FIREBASE_PROJECT_ID']?.trim();
@@ -25,10 +23,17 @@ function resolveFirebaseProjectId(): string {
   return 'optimistic-acolyte-r6gf7';
 }
 
-const adminApp = getApps().length
-  ? getApp()
-  : initializeApp({
-      projectId: resolveFirebaseProjectId(),
-    });
+export async function verifyFirebaseIdToken(token: string) {
+  const [{ initializeApp, getApps, getApp }, { getAuth }] = await Promise.all([
+    import('firebase-admin/app'),
+    import('firebase-admin/auth'),
+  ]);
 
-export const adminAuth = getAuth(adminApp);
+  const adminApp = getApps().length
+    ? getApp()
+    : initializeApp({
+        projectId: resolveFirebaseProjectId(),
+      });
+
+  return getAuth(adminApp).verifyIdToken(token);
+}

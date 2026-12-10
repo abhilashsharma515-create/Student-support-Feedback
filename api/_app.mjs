@@ -890,8 +890,6 @@ import { eq } from "drizzle-orm";
 // src/lib/firebase-admin.ts
 import fs from "node:fs";
 import path from "node:path";
-import { initializeApp, getApps, getApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 function resolveFirebaseProjectId() {
   const fromEnv = process.env["FIREBASE_PROJECT_ID"]?.trim();
   if (fromEnv) return fromEnv;
@@ -909,10 +907,16 @@ function resolveFirebaseProjectId() {
   }
   return "optimistic-acolyte-r6gf7";
 }
-var adminApp = getApps().length ? getApp() : initializeApp({
-  projectId: resolveFirebaseProjectId()
-});
-var adminAuth = getAuth(adminApp);
+async function verifyFirebaseIdToken(token) {
+  const [{ initializeApp, getApps, getApp }, { getAuth }] = await Promise.all([
+    import("firebase-admin/app"),
+    import("firebase-admin/auth")
+  ]);
+  const adminApp = getApps().length ? getApp() : initializeApp({
+    projectId: resolveFirebaseProjectId()
+  });
+  return getAuth(adminApp).verifyIdToken(token);
+}
 
 // src/server/auth.ts
 var INITIAL_ADMIN_EMAIL = process.env["INITIAL_ADMIN_EMAIL"]?.trim().toLowerCase() || "abhilashsharma515@gmail.com";
@@ -1156,7 +1160,7 @@ var requireAuth = async (req, res, next) => {
     }
   }
   try {
-    const decoded = await adminAuth.verifyIdToken(token);
+    const decoded = await verifyFirebaseIdToken(token);
     req.profile = await syncFirebaseUser(decoded);
     next();
   } catch (error) {
