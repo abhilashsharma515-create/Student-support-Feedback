@@ -164,8 +164,19 @@ async function hydrateFeedbackRows(
 }
 
 // ============================================================================
-// PUBLIC STATS (Real DB metrics for Landing Page hero preview)
+// HEALTH CHECK & PUBLIC STATS
 // ============================================================================
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    vercel: Boolean(process.env['VERCEL']),
+    hasDatabaseUrl: Boolean(process.env['DATABASE_URL'] || process.env['POSTGRES_URL'] || process.env['SQL_HOST']),
+    hasSessionSecret: Boolean(process.env['SESSION_SECRET'] && process.env['SESSION_SECRET'].length >= 16),
+    hasAdminPasscode: Boolean(process.env['ADMIN_PASSCODE']?.trim()),
+    geminiConfigured: isGeminiConfigured(),
+  });
+});
+
 app.get('/api/public/stats', async (_req, res) => {
   try {
     await ensureSeedData();
@@ -1607,6 +1618,13 @@ app.post('/api/notifications/read-all', requireAuth, async (req: AuthRequest, re
   } catch (error) {
     console.error('Mark all notifications read failed:', error);
     res.status(500).json({ error: 'Unable to mark notifications read.' });
+  }
+});
+
+app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error('Unhandled Express error:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'Internal server error.' });
   }
 });
 
