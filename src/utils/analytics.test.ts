@@ -8,8 +8,8 @@ import {
   redactPiiForAi,
   serializeFeedbackToCsv,
   validateFeedbackInput,
-} from './analytics';
-import type { DashboardFilters, FeedbackItem } from '../shared/types';
+} from './analytics.ts';
+import type { DashboardFilters, FeedbackItem } from '../shared/types.ts';
 
 function makeFeedback(overrides: Partial<FeedbackItem> = {}): FeedbackItem {
   return {
@@ -174,4 +174,148 @@ test('serializeFeedbackToCsv neutralizes spreadsheet formula injection', () => {
 test('generateFeedbackCode creates deterministic code format', () => {
   const code = generateFeedbackCode(() => 0.5);
   assert.match(code, /^SF-\d{4}[A-Z]{2}$/);
+  assert.equal(generateFeedbackCode(() => 0), 'SF-1000AA');
+});
+
+test('validateFeedbackInput enforces length bounds and enum options', () => {
+  const shortTitle = validateFeedbackInput({
+    title: 'Lab',
+    description: 'Too short',
+    category: 'InvalidCategory',
+    department: 'UnknownDept',
+    academicYear: ' ',
+    priority: 'Critical',
+  });
+  assert.equal(shortTitle.valid, false);
+  assert.ok(shortTitle.errors.title);
+  assert.ok(shortTitle.errors.description);
+  assert.ok(shortTitle.errors.category);
+  assert.ok(shortTitle.errors.department);
+  assert.ok(shortTitle.errors.academicYear);
+  assert.ok(shortTitle.errors.priority);
+
+  const oversized = validateFeedbackInput(
+    {
+      title: 'A'.repeat(161),
+      description: 'B'.repeat(4001),
+      category: 'Academics',
+      department: 'CSE',
+      academicYear: 'Year 1 (Freshman)',
+      priority: 'Low',
+    },
+    true,
+  );
+  assert.equal(oversized.valid, false);
+  assert.ok(oversized.errors.title);
+  assert.ok(oversized.errors.description);
+});
+
+test('canStudentModifyFeedback blocks In Progress and Rejected statuses', () => {
+  assert.equal(canStudentModifyFeedback('In Progress'), false);
+  assert.equal(canStudentModifyFeedback('Rejected'), false);
+});
+
+test('redactPiiForAi masks Roll No and Student ID patterns', () => {
+  const raw = 'Roll No: 22CS019 and Student ID #ST-9981 reported slow portal loading.';
+  const cleaned = redactPiiForAi(raw);
+  assert.equal(cleaned.includes('22CS019'), false);
+  assert.equal(cleaned.includes('ST-9981'), false);
+  assert.equal(cleaned.includes('[REDACTED_ID]'), true);
+  assert.equal(cleaned.includes('reported slow portal loading.'), true);
+});
+
+test('filterFeedbackItems excludes drafts and supports unanalyzed sentiment, category, priority, and status', () => {
+  const items = [
+    makeFeedback({ id: 1, status: 'Draft', feedbackCode: 'SF-3001AA' }),
+    makeFeedback({
+      id: 2,
+      feedbackCode: 'SF-3002BB',
+      category: 'Hostel',
+      priority: 'Urgent',
+      status: 'In Progress',
+      analysis: null,
+      createdAt: '2026-11-20T10:00:00.000Z',
+    }),
+    makeFeedback({
+      id: 3,
+      feedbackCode: 'SF-3003CC',
+      category: 'Hostel',
+      priority: 'Low',
+      status: 'Resolved',
+      createdAt: '2026-12-08T10:00:00.000Z',
+    }),
+  ];
+
+  const filters: DashboardFilters = {
+    dateRange: '30d',
+    department: 'All',
+    category: 'Hostel',
+    sentiment: 'Unanalyzed',
+    priority: 'Urgent',
+    status: 'In Progress',
+    search: 'sf-3002bb',
+  };
+
+  const result = filterFeedbackItems(items, filters, new Date('2026-12-10T12:00:00.000Z'));
+  assert.equal(result.length, 1);
+  assert.equal(result[0].id, 2);
+});
+
+test('computeAnalyticsSummary handles empty lists and critical AI urgency counts', () => {
+  const empty = computeAnalyticsSummary([]);
+  assert.equal(empty.kpis.total, 0);
+  assert.equal(empty.kpis.resolutionRate, 0);
+  assert.equal(empty.heatmap.maxCount, 0);
+
+  const items: FeedbackItem[] = [
+    makeFeedback({
+      id: 10,
+      status: 'Under Review',
+      priority: 'Low',
+      createdAt: '2026-12-07T08:00:00.000Z',
+      analysis: {
+        id: 10,
+        feedbackId: 10,
+        sentiment: 'Neutral',
+        sentimentConfidence: 0.75,
+        detectedCategory: 'Hostel',
+        summary: 'Safety latch repair requested.',
+        urgencyLevel: 'Critical',
+        requiresHumanReview: true,
+        aiRecommendation: 'Dispatch maintenance immediately.',
+        createdAt: '2026-12-07T08:05:00.000Z',
+      },
+    }),
+    makeFeedback({
+      id: 11,
+      status: 'In Progress',
+      priority: 'Medium',
+      createdAt: '2026-12-05T08:00:00.000Z',
+      analysis: null,
+    }),
+  ];
+
+  const summary = computeAnalyticsSummary(items);
+  assert.equal(summary.kpis.total, 2);
+  assert.equal(summary.kpis.pending, 2);
+  assert.equal(summary.kpis.urgent, 1);
+  assert.equal(summary.kpis.neutral, 2);
+  assert.deepEqual(
+    summary.feedbackTrends.map((t) => t.date),
+    ['2026-12-05', '2026-12-07'],
+  );
+});
+
+test('serializeFeedbackToCsv quotes commas and neutralizes formula prefixes', () => {
+  const csv = serializeFeedbackToCsv([
+    makeFeedback({
+      title: '+SUM(1,2), "urgent"',
+      assignedDepartment: null,
+      analysis: null,
+    }),
+  ]);
+  const lines = csv.split('\n');
+  assert.equal(lines.length, 2);
+  assert.equal(lines[1].includes(`"'+SUM(1,2), ""urgent"""`), true);
+  assert.equal(lines[1].includes(',Unanalyzed,Normal,'), true);
 });
